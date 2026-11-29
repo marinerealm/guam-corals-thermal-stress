@@ -1,5 +1,5 @@
 =====================================================================
- LOGGER REPORT   2026-11-07 18:46 
+ LOGGER REPORT   2026-11-25 22:23 
 =====================================================================
 
 Onset HOBO UA-002-64 Pendant, 15-minute interval, accurate to +/-0.2 C.
@@ -78,6 +78,15 @@ Total over the whole record: 18.54 C-days
 Defined relative to the concurrent unheated control, NOT to a regional
 climatological maximum monthly mean. This is not Degree Heating Weeks
 and must not be compared with published DHW values.
+
+--- After heating: where the extra cumulative heat comes from ---
+                 Period records mean_difference_C C_days_added
+1 day (illuminance > 0)     408             0.321         1.36
+2 night (illuminance 0)     409            -0.003        -0.01
+
+--- Illuminance (lum ft^-2), mean of all 15-minute records incl. night zeros ---
+Experiment, 11 Mar 16:45 - 17 Mar    control 520 | heated 528 | heated/control 1.01
+After the experiment, 18-26 Mar      control 195 | heated 322 | heated/control 1.65
 
 --- Daily range and daytime maxima ---
       Tank       Date   Min   Max Range

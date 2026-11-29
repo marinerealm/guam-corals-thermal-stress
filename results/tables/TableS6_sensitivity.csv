@@ -1,0 +1,16 @@
+Analysis,Species,n,mean,lo,hi,t,df,p
+Primary: mean of each fragment's readings,Acropora,4,0.004354,-0.005016,0.01372,1.479,3,0.2357
+Primary: mean of each fragment's readings,Pavona,4,-0.06648,-0.09839,-0.03456,-6.629,3,0.006992
+Primary: mean of each fragment's readings,Sclerophytum,3,0.02028,-0.09592,0.1365,0.7509,2,0.531
+Median of each fragment's readings,Acropora,4,8.5e-4,-0.004425,0.006125,0.5128,3,0.6435
+Median of each fragment's readings,Pavona,4,-0.05951,-0.1001,-0.01895,-4.67,3,0.01854
+Median of each fragment's readings,Sclerophytum,3,0.02607,-0.07448,0.1266,1.115,2,0.3807
+First reading of each fragment only,Acropora,4,-0.0187,-0.06418,0.02678,-1.309,3,0.2819
+First reading of each fragment only,Pavona,4,-0.06979,-0.1134,-0.02622,-5.098,3,0.0146
+First reading of each fragment only,Sclerophytum,3,0.01573,-0.1425,0.1739,0.4279,2,0.7104
+Corrected for each pair's 11 March difference,Acropora,4,0.03985,-0.02959,0.1093,1.826,3,0.1653
+Corrected for each pair's 11 March difference,Pavona,4,-0.1046,-0.2062,-0.003133,-3.281,3,0.0464
+Corrected for each pair's 11 March difference,Sclerophytum,3,-2.75e-4,-0.08736,0.08681,-0.01359,2,0.9904
+Sclerophytum colony 3 excluded,Acropora,4,0.004354,-0.005016,0.01372,1.479,3,0.2357
+Sclerophytum colony 3 excluded,Pavona,4,-0.06648,-0.09839,-0.03456,-6.629,3,0.006992
+Sclerophytum colony 3 excluded,Sclerophytum,2,0.04315,-0.273,0.3593,1.734,1,0.333

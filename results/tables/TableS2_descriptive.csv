@@ -1,0 +1,19 @@
+Species,Tank,Phase,Fragments,Mean,SD,Readings
+Acropora,Control,Pre-warming (11 March),4,0.699,0.038,12
+Acropora,Control,Warming (12-16 March),4,0.657,0.016,60
+Acropora,Control,Recovery (17 March),4,0.676,0.012,6
+Acropora,Heat,Pre-warming (11 March),4,0.663,0.014,12
+Acropora,Heat,Warming (12-16 March),4,0.662,0.011,58
+Acropora,Heat,Recovery (17 March),4,0.579,0.021,8
+Pavona,Control,Pre-warming (11 March),4,0.537,0.082,12
+Pavona,Control,Warming (12-16 March),4,0.579,0.017,54
+Pavona,Control,Recovery (17 March),4,0.606,0.034,8
+Pavona,Heat,Pre-warming (11 March),4,0.575,0.023,12
+Pavona,Heat,Warming (12-16 March),4,0.524,0.007,57
+Pavona,Heat,Recovery (17 March),4,0.47,0.127,8
+Sclerophytum,Control,Pre-warming (11 March),3,0.511,0.016,9
+Sclerophytum,Control,Warming (12-16 March),3,0.546,0.045,38
+Sclerophytum,Control,Recovery (17 March),2,0.622,0.039,5
+Sclerophytum,Heat,Pre-warming (11 March),3,0.531,0.021,9
+Sclerophytum,Heat,Warming (12-16 March),3,0.567,0.02,41
+Sclerophytum,Heat,Recovery (17 March),2,0.535,0.024,6

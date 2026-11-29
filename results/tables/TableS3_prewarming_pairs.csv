@@ -1,0 +1,12 @@
+Species,Colony,Control,Heated,Difference
+Acropora,1,0.697,0.684,-0.013
+Acropora,2,0.739,0.65,-0.089
+Acropora,3,0.712,0.66,-0.052
+Acropora,4,0.648,0.66,0.012
+Pavona,1,0.42,0.557,0.137
+Pavona,2,0.59,0.608,0.018
+Pavona,3,0.595,0.565,-0.03
+Pavona,4,0.543,0.57,0.027
+Sclerophytum,1,0.522,0.555,0.033
+Sclerophytum,2,0.493,0.521,0.028
+Sclerophytum,3,0.517,0.518,0

@@ -16,7 +16,8 @@ authors:
     family-names: Bentlage
     orcid: "https://orcid.org/0000-0002-9554-3125"
     affiliation: "University of Guam Marine Laboratory"
-date-released: 2026-11-05
+version: "2.0.0"
+date-released: 2026-11-25
 license: CC-BY-4.0
 abstract: >-
   Dark-adapted photosynthetic efficiency, seawater temperature and illuminance

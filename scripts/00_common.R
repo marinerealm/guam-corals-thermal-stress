@@ -1,7 +1,7 @@
 # =============================================================================
 # 00_common.R — shared settings, helpers and verification targets
 #
-# Sourced by 01, 02 and 03. Do not run on its own.
+# Sourced by scripts 01-04. Do not run on its own.
 #
 # TIME ZONE WARNING
 #   as.Date() applied to a POSIXct silently converts to UTC, not to the
@@ -37,7 +37,7 @@ DIR_FIG   <- file.path(REPO, "results", "figures")
 for (d in c(DIR_TAB, DIR_REP, DIR_FIG))
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
-pkgs <- c("readr","dplyr","tidyr","ggplot2","ggbeeswarm","purrr","scales")
+pkgs <- c("readr","dplyr","tidyr","ggplot2","purrr","scales")
 invisible(lapply(pkgs, function(p){
   if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
   library(p, character.only = TRUE)
@@ -67,7 +67,7 @@ WARM_END    <- gt("2025-03-17 00:00:00")  # start of the recovery night
 RECOV_END   <- gt("2025-03-18 00:00:00")  # tanks converged after this
 
 # Last date shown in Figure 1. The complete record runs to 27 March and is
-# plotted in full as Supplementary Figure S3.
+# plotted in full as Supplementary Figure S2.
 PANEL_LAST  <- "2025-03-19"
 
 DOSE_COL <- "#7F0000"                     # cumulative excess heat curve
@@ -76,10 +76,6 @@ DOSE_COL <- "#7F0000"                     # cumulative excess heat curve
 # a submission that asks for it:  FIG_DPI <- 900  (or Sys.setenv(FIG_DPI=900))
 if (!exists("FIG_DPI"))
   FIG_DPI <- as.numeric(Sys.getenv("FIG_DPI", unset = "300"))
-
-BASELINE_NIGHTS <- "10and11"   # "10and11" = primary; "10only" = sensitivity
-BASE_DATES <- if (BASELINE_NIGHTS == "10only") as.Date("2025-03-10") else
-  as.Date(c("2025-03-10", "2025-03-11"))
 
 sp_levels <- c("Acropora","Pavona","Sclerophytum")
 sp_labs   <- c(Acropora = "Acropora cf. manni", Pavona = "Pavona decussata",
@@ -112,7 +108,6 @@ sp_axis_labels_2line <- function(levels = sp_levels)
   parse(text = sp_expr_2line[levels])
 
 # Axis titles that need subscripts, matching the manuscript's typography.
-LAB_FVFM     <- expression(F[v]/F[m]~"(% of baseline)")
 LAB_FVFM_RAW <- expression(F[v]/F[m])
 sp_cols   <- c(Acropora = "#0072B2", Pavona = "#D55E00", Sclerophytum = "#009E73")
 # "Heat" is the PAM treatment label, "Heated" the logger tank label; both are
@@ -130,14 +125,17 @@ ELEV_MAP <- c("2025-03-10" = NA, "2025-03-11" = 0.0, "2025-03-12" = 2.0,
 # If a script stops here, the output no longer matches the paper. Do not
 # publish figures or tables from a run that failed verification.
 PUB <- list(
-  dose_warming   = c(2.17, 4.45, 6.99, 9.98, 13.87),   # 19:00, 12-16 March
-  night_heat     = c(30.77, 30.73, 31.12, 31.62, 32.30),
-  night_ctrl     = c(28.74, 28.63, 28.64, 28.69, 28.83),
-  baseline_F     = 59.27,                               # F(2,83), baseline ANOVA
-  warming_F      = 7.82,                                # F(2,137), between species
-  warming_KW     = 13.33,
-  dose_slope_pav = -2.45, dose_p_pav = 0.006,
-  qpcr_endo_F    = 8.57,  qpcr_duru_F = 10.94, qpcr_clad_F = 0.62
+  # thermal record (01_logger_analysis.R)
+  dose_warming = c(2.17, 4.45, 6.99, 9.98, 13.87),   # 19:00, 12-16 March
+  night_heat   = c(30.77, 30.73, 31.12, 31.62, 32.30),
+  night_ctrl   = c(28.74, 28.63, 28.64, 28.69, 28.83),
+  # photosynthetic efficiency (03_pam_analysis.R): heated minus control
+  # Fv/Fm, mean over 12-16 March, paired by colony; Acropora, Pavona, Sclerophytum
+  pam_diff     = c(0.004, -0.066, 0.020),
+  pam_p        = c(0.236, 0.007, 0.531),
+  pam_night_p  = c(0.021, 0.117, 0.745),
+  # qPCR (04_qpcr_analysis.R): mean fold change, heated vs same-colony control
+  qpcr_endo_scl = 6.41, qpcr_duru_acr = 4.21
 )
 
 check <- function(label, got, want, tol, fatal = TRUE){
@@ -175,9 +173,10 @@ save_fig <- function(p, name, w, h, dpi = FIG_DPI){
             "Install svglite if you need to edit the labels afterwards.")
     svg(svg_path, width = w, height = h, bg = "white"); print(p); dev.off()
   }
-  ggsave(file.path(DIR_FIG, paste0(name, ".pdf")), p, width = w, height = h,
-         device = cairo_pdf, bg = "white")
-  message("saved: ", name, " (.png .svg .pdf)")
+  ok <- tryCatch({ ggsave(file.path(DIR_FIG, paste0(name, ".pdf")), p, width = w, height = h,
+                          device = cairo_pdf, bg = "white"); TRUE },
+                 error = function(e) { message("PDF not written (no cairo device): ", conditionMessage(e)); FALSE })
+  message("saved: ", name, if (ok) " (.png .svg .pdf)" else " (.png .svg)")
 }
 
 theme_pub <- function(base = 11){

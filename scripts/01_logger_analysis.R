@@ -6,17 +6,18 @@
 #         results/tables/dose_by_night.csv
 #         results/reports/logger_report.txt
 #         results/figures/Figure1_thermal_history_and_dose.*  (Figure 1)
-#         results/figures/FigureS3_complete_logger_record.*   (Supplementary Fig. S3)
+#         results/figures/FigureS1_light.*                    (Supplementary Fig. S1)
+#         results/figures/FigureS2_complete_logger_record.*   (Supplementary Fig. S2)
 #
-# REPRODUCES  Supplementary Table S1; the thermal values in Results
-#             ("Realised thermal conditions"); Figure 1; Supplementary Fig. S3.
+# REPRODUCES  Supplementary Table S1; the thermal and light values in Methods
+#             and Results; Figure 1; Supplementary Figures S1 and S2.
 #
 # Run from the scripts/ directory:  Rscript 01_logger_analysis.R
 #
-# FIGURE 1 AND FIGURE S3 ARE THE SAME DATA AT TWO SPANS
+# FIGURE 1 AND FIGURE S2 ARE THE SAME DATA AT TWO SPANS
 #   Figure 1 ends on 19 March (PANEL_LAST in 00_common.R): the experiment plus
 #   one day of convergence, which is enough to show the tanks were thermally
-#   equivalent once the heater was off. Figure S3 plots the complete record to
+#   equivalent once the heater was off. Figure S2 plots the complete record to
 #   27 March. Both carry the cumulative excess heat curve on a right-hand axis.
 #
 # THREE THINGS THIS SCRIPT GETS RIGHT THAT A NAIVE VERSION DOES NOT
@@ -100,6 +101,24 @@ cat("Defined relative to the concurrent unheated control, NOT to a regional\n")
 cat("climatological maximum monthly mean. This is not Degree Heating Weeks\n")
 cat("and must not be compared with published DHW values.\n")
 
+cat("\n--- After heating: where the extra cumulative heat comes from ---\n")
+post <- paired |> filter(DateTime >= gt("2025-03-18 00:00:00")) |>
+  left_join(logger |> filter(Tank == "Control") |> select(DateTime, Light), by = "DateTime") |>
+  mutate(Period = ifelse(Light > 0, "day (illuminance > 0)", "night (illuminance 0)"))
+print(as.data.frame(post |> group_by(Period) |>
+  summarise(records = n(), mean_difference_C = round(mean(dT), 3),
+            C_days_added = round(sum(dT * 0.25 / 24), 2), .groups = "drop")))
+
+cat("\n--- Illuminance (lum ft^-2), mean of all 15-minute records incl. night zeros ---\n")
+light_period <- function(lab, x){
+  m <- x |> group_by(Tank) |> summarise(m = mean(Light, na.rm = TRUE), .groups = "drop")
+  cat(sprintf("%-36s control %.0f | heated %.0f | heated/control %.2f\n", lab,
+              m$m[m$Tank == "Control"], m$m[m$Tank == "Heated"],
+              m$m[m$Tank == "Heated"] / m$m[m$Tank == "Control"]))
+}
+light_period("Experiment, 11 Mar 16:45 - 17 Mar", logger |> filter(DateTime < gt("2025-03-18 00:00:00")))
+light_period("After the experiment, 18-26 Mar", logger |> filter(DateTime >= gt("2025-03-18 00:00:00")))
+
 cat("\n--- Daily range and daytime maxima ---\n")
 rng <- logger |> mutate(Date = guam_date(DateTime)) |>
   filter(Date >= as.Date("2025-03-12"), Date <= as.Date("2025-03-16")) |>
@@ -152,7 +171,7 @@ bands <- tibble(
 
 # ------------------------------------------------------------ figure builder
 # `last` is the right-hand edge; everything else is identical between Figure 1
-# and Figure S3, so neither can drift away from the other.
+# and Figure S2, so neither can drift away from the other.
 thermal_figure <- function(last, brk = "2 days"){
   panel_end <- min(max(paired$DateTime), gt(paste(last, "00:00:00")))
   lg  <- filter(logger,  DateTime <= panel_end)
@@ -219,9 +238,23 @@ thermal_figure <- function(last, brk = "2 days"){
 save_fig(thermal_figure(PANEL_LAST),
          "Figure1_thermal_history_and_dose", w = 10.2, h = 5.4)
 
-# ------------------------------------------------- Supplementary Figure S3
+# ------------------------------------------------- Supplementary Figure S1
+# Illuminance at the two loggers. HOBO pendants record a photometric quantity
+# (lum ft^-2), not PAR.
+figS1 <- ggplot(logger, aes(DateTime, Light, colour = Tank)) +
+  annotate("rect", xmin = SUBMERGED, xmax = RECOV_END, ymin = -Inf, ymax = Inf,
+           fill = phase_cols[["Thermal Stress"]], alpha = 0.6) +
+  geom_line(linewidth = 0.35, alpha = 0.85) +
+  scale_colour_manual(values = tank_cols[c("Control", "Heated")]) +
+  scale_x_datetime(date_breaks = "2 days", date_labels = "%d Mar", expand = expansion(mult = 0.01)) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(x = NULL, y = expression("Illuminance (lum ft"^-2*")")) +
+  theme_pub(11)
+save_fig(figS1, "FigureS1_light", w = 10, h = 4.2)
+
+# ------------------------------------------------- Supplementary Figure S2
 # The complete record, to the end of logging on 27 March.
 save_fig(thermal_figure(format(max(guam_date(paired$DateTime)) + 1), brk = "3 days"),
-         "FigureS3_complete_logger_record", w = 10.2, h = 5.4)
+         "FigureS2_complete_logger_record", w = 10.2, h = 5.4)
 
 cat("01_logger_analysis.R complete.\n")
